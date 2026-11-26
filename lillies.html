@@ -1,0 +1,106 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+<pre id="s"></pre>
+<script>
+const W = 130, H = 70;
+const TILT = 0.4;
+const SIZE = 0.95;
+let t = 0;
+let screen, color, depth;
+function point(x, y, z, ch, col_) {
+  let x1 = x * Math.cos(t) - y * Math.sin(t);
+  let y1 = x * Math.sin(t) + y * Math.cos(t);
+  let up = z * Math.cos(TILT) - y1 * Math.sin(TILT);
+  let near = y1 * Math.cos(TILT) + z * Math.sin(TILT);
+  let col = Math.round(W / 2 + x1 * 27);
+  let row = Math.round(24 - up * 15);
+  if (col < 0 || col >= W || row < 0 || row >= H) return;
+  let n = row * W + col;
+  if (near > depth[n]) { depth[n] = near; screen[n] = ch; color[n] = col_; }
+}
+
+function lily(cx, cy, cz, dir, lean) {
+  const cd = Math.cos(dir), sd = Math.sin(dir);
+  function put(x, y, z, ch, col_) {
+    x *= SIZE; y *= SIZE; z *= SIZE;
+    let a = x * cd + y * sd, b = -x * sd + y * cd;
+    let a2 = a * Math.cos(lean) + z * Math.sin(lean);
+    let z2 = z * Math.cos(lean) - a * Math.sin(lean);
+    point(cx + a2 * cd - b * sd, cy + a2 * sd + b * cd, cz + z2, ch, col_);
+  }
+  for (let k = 0; k < 6; k++) {
+    let turn = k * Math.PI / 3;
+    for (let u = 0; u <= 1; u += 0.012) {
+      let bend = 0.5 + 1.6 * u;
+      let out = 1.3 * (Math.cos(0.5) - Math.cos(bend)) / 1.6;
+      let high = 1.3 * (Math.sin(bend) - Math.sin(0.5)) / 1.6;
+      let half = 0.38 * Math.sin(Math.PI * Math.pow(u, 0.75));
+      for (let w = -1; w <= 1.001; w += 0.05) {
+        let curl = 0.45 * half * w * w;
+        let r = out - Math.cos(bend) * curl;
+        let z = high + Math.sin(bend) * curl;
+        let side = w * half;
+        let x = r * Math.cos(turn) - side * Math.sin(turn);
+        let y = r * Math.sin(turn) + side * Math.cos(turn);
+        let edge = Math.abs(w) > 0.88;
+        let ch = edge ? '@' : Math.abs(w) < 0.07 ? '=' : u < 0.3 ? '.' : u < 0.65 ? ':' : '*';
+        put(x, y, z, ch, edge ? 'e' : 'p');
+      }
+    }
+    for (let u = 0; u <= 1; u += 0.02) {
+      let r = 0.55 * u * u, a = turn + 0.5;
+      put(r * Math.cos(a), r * Math.sin(a), u * 0.95, u > 0.93 ? 'Q' : '|', 'y');
+    }
+  }
+}
+
+setInterval(function () {
+  screen = Array(W * H).fill(' ');
+  color = Array(W * H).fill('g');
+  depth = Array(W * H).fill(-100);
+
+  for (let k = 0; k < 3; k++) {
+    let dir = k * 2 * Math.PI / 3;
+    let cx = 1.05 * Math.cos(dir), cy = 1.05 * Math.sin(dir);
+    lily(cx, cy, 0, dir, 0.3);
+
+    for (let u = 0; u <= 1; u += 0.008) {
+      point(cx * (1 - u), cy * (1 - u), -2.1 * u, '|', 'g');
+      point(-cx * 0.3 * u, -cy * 0.3 * u, -2.1 - 0.7 * u, '|', 'g');
+    }
+    let a = dir + Math.PI / 3;
+    for (let u = 0; u <= 1; u += 0.015) {
+      let r = 1.7 * u, z = -2.0 + 1.5 * u - 0.4 * u * u;
+      let half = 0.2 * Math.sin(Math.PI * u);
+      for (let w = -1; w <= 1; w += 0.1) {
+        point(r * Math.cos(a) - w * half * Math.sin(a),
+              r * Math.sin(a) + w * half * Math.cos(a), z, '%', 'g');
+      }
+    }
+  }
+
+  for (let a = 0; a < 6.28; a += 0.03) {
+    for (let z = -2.2; z <= -2.0; z += 0.04) point(0.17 * Math.cos(a), 0.17 * Math.sin(a), z, '#', 'r');
+    let r = 0.55 * Math.abs(Math.cos(a));
+    point(r * Math.cos(a), 0.22, -2.1 + 0.45 * r * Math.sin(a), '#', 'r');
+  }
+
+  let c = '';
+  for (let i = 0; i < H; i++) {
+    let last = '';
+    for (let j = 0; j < W; j++) {
+      let n = i * W + j;
+      if (color[n] !== last) {
+        if (last) c += '</span>';
+        last = color[n];
+        c += '<span class="' + last + '">';
+      }
+      c += screen[n];
+    }
+    c += '</span>\n';
+  }
+  s.innerHTML = c;
+  t += 0.035;
+}, 60);
+</script>

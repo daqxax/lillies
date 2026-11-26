@@ -1,0 +1,32 @@
+body {
+  background:black;
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+pre {
+  margin: 0;
+  font-family: Consolas, monospace;
+  font-weight: bold;
+ font-size: min(12px, 1.6vw);
+  line-height: min(1.3vh, 1.4vw);
+  text-shadow: 0 0 4px;
+}
+
+.p { color: #ff9fd0; }
+.e { color: #fff0f8; }
+.y { color: #ffc65c; }
+.g { color: #5fcf8e; }
+.r { color: #ff4d7a; }
+
+div {
+  color: #ffd1e8;
+  font: italic 3vh Georgia;
+  text-shadow: 0 0 12px #ff5fa8;
+  margin-top: 1vh;
+}
+
