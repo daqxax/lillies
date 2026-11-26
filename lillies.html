@@ -103,4 +103,10 @@ setInterval(function () {
   s.innerHTML = c;
   t += 0.035;
 }, 60);
+function fit() {
+  const k = Math.min(innerWidth / s.offsetWidth, innerHeight / s.offsetHeight) * 0.95;
+  s.style.transform = 'translate(-50%, -50%) scale(' + k + ')';
+}
+setTimeout(fit, 200);
+addEventListener('resize', fit);
 </script>
