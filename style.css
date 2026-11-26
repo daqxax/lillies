@@ -10,11 +10,16 @@ body {
 
 pre {
   margin: 0;
-  font-family: Consolas, monospace;
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-family: monospace;
   font-weight: bold;
- font-size: min(12px, 1.6vw);
-  line-height: min(1.3vh, 1.4vw);
-  text-shadow: 0 0 4px;
+  font-size: 10px;
+  line-height: 10px;
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
 }
 
 .p { color: #ff9fd0; }
@@ -29,4 +34,5 @@ div {
   text-shadow: 0 0 12px #ff5fa8;
   margin-top: 1vh;
 }
-
+body { height: 100vh; overflow: hidden; }
+div  { position: fixed; bottom: 24px; width: 100%; text-align: center; }
